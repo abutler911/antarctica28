@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//antarctica28//trip page//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Antarctica 2028
+BEGIN:VEVENT
+UID:antarctica28-vikand@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20271117
+DTEND;VALUE=DATE:20271118
+SUMMARY:Antarctica trip: Vikand medical screening portal opens
+DESCRIPTION:Everyone's medical screening form can now be completed - via y
+ our own doctor (free) or a Vikand video visit (EUR 165). Deadline: Thu 3 
+ Feb 2028. Details: https://antarctica28.netlify.app/
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: Vikand medical screening portal opens
+TRIGGER:-P0DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

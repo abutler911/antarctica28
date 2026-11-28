@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//antarctica28//trip page//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Antarctica 2028
+BEGIN:VEVENT
+UID:antarctica28-balance@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20271217
+DTEND;VALUE=DATE:20271218
+SUMMARY:Antarctica trip: HX balance due (remaining 85%)
+DESCRIPTION:The rest of the HX fare is due. After today the cancellation c
+ harge steps up from 15% to 50%. Details: https://antarctica28.netlify.app
+ /
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX balance due (remaining 85%)
+TRIGGER:-P6DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX balance due (remaining 85%)
+TRIGGER:-P0DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

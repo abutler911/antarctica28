@@ -1,0 +1,124 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//antarctica28//trip page//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Antarctica 2028 key dates
+BEGIN:VEVENT
+UID:antarctica28-quote@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20261202
+DTEND;VALUE=DATE:20261203
+SUMMARY:Antarctica trip: HX sale ends - request the written quote
+DESCRIPTION:HX's Black Friday prices end today. Ask HX for the written fou
+ r-person quote\, a named cabin with a sofa bed\, the Buenos Aires hotel n
+ ight and the Vikand promise in the booking terms. Details: https://antarc
+ tica28.netlify.app/
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX sale ends - request the written quote
+TRIGGER:-P0DT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:antarctica28-fares@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Antarctica trip: recheck flights to Buenos Aires
+DESCRIPTION:March 2028 flight schedules open around now. Planning bracket:
+  $1\,320-$1\,630 per confirmed seat. Details: https://antarctica28.netlif
+ y.app/
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: recheck flights to Buenos Aires
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:antarctica28-vikand@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20271117
+DTEND;VALUE=DATE:20271118
+SUMMARY:Antarctica trip: Vikand medical screening portal opens
+DESCRIPTION:Everyone's medical screening form can now be completed - via y
+ our own doctor (free) or a Vikand video visit (EUR 165). Deadline: Thu 3 
+ Feb 2028. Details: https://antarctica28.netlify.app/
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: Vikand medical screening portal opens
+TRIGGER:-P0DT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:antarctica28-balance@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20271217
+DTEND;VALUE=DATE:20271218
+SUMMARY:Antarctica trip: HX balance due (remaining 85%)
+DESCRIPTION:The rest of the HX fare is due. After today the cancellation c
+ harge steps up from 15% to 50%. Details: https://antarctica28.netlify.app
+ /
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX balance due (remaining 85%)
+TRIGGER:-P6DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX balance due (remaining 85%)
+TRIGGER:-P0DT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:antarctica28-form@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20280203
+DTEND;VALUE=DATE:20280204
+SUMMARY:Antarctica trip: medical screening form deadline
+DESCRIPTION:Last day to submit the Vikand medical screening form (6 weeks 
+ before sailing). Details: https://antarctica28.netlify.app/
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: medical screening form deadline
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: medical screening form deadline
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:antarctica28-trip@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20280316
+DTEND;VALUE=DATE:20280328
+SUMMARY:Antarctica trip: HX Highlights of Antarctica
+DESCRIPTION:Buenos Aires 16 Mar\, board MS Fridtjof Nansen in Ushuaia 17 M
+ ar\, back in Ushuaia 27 Mar. Fly home 28 Mar. Details: https://antarctica
+ 28.netlify.app/
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX Highlights of Antarctica
+TRIGGER:-P29DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX Highlights of Antarctica
+TRIGGER:-P6DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

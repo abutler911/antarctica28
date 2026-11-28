@@ -1,9 +1,10 @@
 # Netlify configuration for the Antarctica 2028 trip page.
-# The site is plain HTML/CSS/JS with no build step: Netlify serves the repo root as-is.
+# The site is plain HTML/CSS/JS. The "build" just copies the public files into
+# dist/ so tools, tests and node_modules are never published.
 
 [build]
-  publish = "."
-  command = ""
+  publish = "dist"
+  command = "rm -rf dist && mkdir dist && cp -R index.html styles.css script.js updates.js sw.js manifest.webmanifest images calendar dist/"
 
 # Security headers for every page.
 [[headers]]
@@ -24,3 +25,27 @@
 
 # HTML, CSS and JS keep Netlify's default (always revalidate), so edits
 # appear as soon as a deploy finishes.
+
+# Calendar files open straight in the phone's calendar app.
+[[headers]]
+  for = "/calendar/*"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# The offline helper must always be checked for updates.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
+# The shared checklist's Netlify Function lives in netlify/functions/
+# (Netlify finds it automatically and installs package.json dependencies).
+[functions]
+  node_bundler = "esbuild"
