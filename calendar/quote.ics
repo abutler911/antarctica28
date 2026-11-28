@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//antarctica28//trip page//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Antarctica 2028
+BEGIN:VEVENT
+UID:antarctica28-quote@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20261202
+DTEND;VALUE=DATE:20261203
+SUMMARY:Antarctica trip: HX sale ends - request the written quote
+DESCRIPTION:HX's Black Friday prices end today. Ask HX for the written fou
+ r-person quote\, a named cabin with a sofa bed\, the Buenos Aires hotel n
+ ight and the Vikand promise in the booking terms. Details: https://antarc
+ tica28.netlify.app/
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX sale ends - request the written quote
+TRIGGER:-P0DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

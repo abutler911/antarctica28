@@ -282,4 +282,296 @@
     }
   }
   render();
+
+  /* ---------------------------------------------------------------
+     Read aloud: uses the device's built-in voice (no account, no cost)
+     --------------------------------------------------------------- */
+  var synth = window.speechSynthesis;
+  var listenBtns = document.querySelectorAll(".listen");
+  var speaking = null; // { btn, section, token }
+
+  function readableBlocks(section) {
+    var sel = "h2, .stat, .fact, .inshort p, p, li, h3, h4, tr, summary, .calc-line, .calc-total";
+    var all = section.querySelectorAll(sel);
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.closest("[aria-hidden='true'], .sr-only, .back, .listen, button, .choices, .check-actions, .done-note, [hidden], .section-kicker, .inshort-label, .faq-tools, .faq-sources, .route-head .small")) continue;
+      // skip if an ancestor is already in the list (avoid reading twice)
+      var parentPicked = false;
+      for (var j = 0; j < out.length; j++) { if (out[j].contains(el)) { parentPicked = true; break; } }
+      if (parentPicked) continue;
+      // closed FAQ answers: read the question only
+      var det = el.closest("details");
+      if (det && !det.open && el.tagName !== "SUMMARY") continue;
+      out.push(el);
+    }
+    return out;
+  }
+  function textOf(el) {
+    if (el.tagName === "TR") {
+      var cells = el.querySelectorAll("th, td"), parts = [];
+      for (var i = 0; i < cells.length; i++) { var t = cells[i].innerText.trim(); if (t) parts.push(t); }
+      return parts.join(". ");
+    }
+    if (el.classList.contains("stat") || el.classList.contains("fact")) {
+      var bits = el.querySelectorAll("p, dt, dd"), words = [];
+      for (var k = 0; k < bits.length; k++) words.push(bits[k].innerText.trim());
+      return words.join(" ");
+    }
+    return el.innerText.replace(/\s+/g, " ").trim();
+  }
+  function clearReading() {
+    var r = document.querySelectorAll(".reading");
+    for (var i = 0; i < r.length; i++) r[i].classList.remove("reading");
+  }
+  function setListenState(btn, on) {
+    btn.setAttribute("aria-pressed", String(on));
+    btn.querySelector(".listen-icon").textContent = on ? "⏹" : "🔊";
+    btn.querySelector(".listen-label").textContent = on ? "Stop reading" : "Read aloud";
+  }
+  function stopReading() {
+    if (speaking) { setListenState(speaking.btn, false); speaking = null; }
+    if (synth) synth.cancel();
+    clearReading();
+  }
+  function pickVoice() {
+    var voices = synth.getVoices() || [];
+    var lang = (document.documentElement.lang || "en").toLowerCase();
+    var best = null;
+    for (var i = 0; i < voices.length; i++) {
+      var v = voices[i], vl = (v.lang || "").toLowerCase();
+      if (vl.indexOf(lang) !== 0) continue;
+      if (!best) best = v;
+      if (v.localService && vl === "en-us") { best = v; break; }
+    }
+    return best;
+  }
+  function readSection(btn) {
+    var section = btn.closest("section");
+    var blocks = readableBlocks(section);
+    var token = {};
+    speaking = { btn: btn, section: section, token: token };
+    setListenState(btn, true);
+    var voice = pickVoice();
+    var i = 0;
+    function next() {
+      if (!speaking || speaking.token !== token) return;
+      clearReading();
+      if (i >= blocks.length) { stopReading(); return; }
+      var el = blocks[i++], text = textOf(el);
+      if (!text) { next(); return; }
+      el.classList.add("reading");
+      var r = el.getBoundingClientRect();
+      if (r.top < 80 || r.bottom > window.innerHeight - 40) el.scrollIntoView({ block: "center", behavior: "smooth" });
+      // short pieces avoid a known cut-off with long utterances in some browsers
+      var u = new SpeechSynthesisUtterance(text);
+      if (voice) u.voice = voice;
+      u.lang = voice ? voice.lang : "en-US";
+      u.rate = 0.92;
+      u.onend = next;
+      u.onerror = function (e) { if (e.error !== "interrupted" && e.error !== "canceled") next(); };
+      synth.speak(u);
+    }
+    synth.cancel();
+    setTimeout(next, 60);
+  }
+  if (synth && "SpeechSynthesisUtterance" in window) {
+    for (var li = 0; li < listenBtns.length; li++) {
+      listenBtns[li].hidden = false;
+      listenBtns[li].addEventListener("click", function () {
+        var mine = speaking && speaking.btn === this;
+        stopReading();
+        if (!mine) readSection(this);
+      });
+    }
+    window.addEventListener("pagehide", stopReading);
+  }
+
+  /* ---------------------------------------------------------------
+     Shared checklist: ticks saved on the server for everyone,
+     with this device as a fallback if the server can't be reached
+     --------------------------------------------------------------- */
+  var checkItems = document.querySelectorAll("[data-check]");
+  var syncStatus = document.getElementById("sync-status");
+  var progressCount = document.getElementById("progress-count");
+  var progressFill = document.getElementById("progress-fill");
+  var API = "/api/checklist";
+  var LOCAL_KEY = "checklist-local";
+  var shared = location.protocol === "https:" || location.hostname === "localhost";
+  var steps = {};
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+  function renderChecks() {
+    var done = 0;
+    for (var i = 0; i < checkItems.length; i++) {
+      var li = checkItems[i], id = li.getAttribute("data-check");
+      var st = steps[id], isDone = !!(st && st.done);
+      if (isDone) done++;
+      li.classList.toggle("is-done", isDone);
+      var b = li.querySelector(".done-btn");
+      b.setAttribute("aria-pressed", String(isDone));
+      b.querySelector(".done-label").textContent = isDone ? "Done" : "Mark as done";
+      var note = li.querySelector(".done-note");
+      if (isDone && st.at) { note.hidden = false; note.textContent = "✓ Marked done on " + fmtDate(st.at) + ". Tap “Done” again to undo."; }
+      else { note.hidden = true; note.textContent = ""; }
+    }
+    if (progressCount) progressCount.textContent = done + " of " + checkItems.length;
+    if (progressFill) progressFill.style.width = (100 * done / checkItems.length) + "%";
+  }
+  function setSync(text, ok) {
+    if (!syncStatus) return;
+    syncStatus.textContent = text;
+    syncStatus.classList.toggle("sync-bad", !ok);
+  }
+  function loadLocal() {
+    try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(steps)); } catch (e) {} }
+
+  function fetchShared() {
+    if (!shared || !window.fetch) {
+      steps = loadLocal(); renderChecks();
+      setSync("Ticks are saved on this device only (the shared list works on the live website).", false);
+      return;
+    }
+    fetch(API, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (data) {
+      steps = (data && data.steps) || {};
+      saveLocal(); renderChecks();
+      setSync("✓ Shared list — up to date.", true);
+    }).catch(function () {
+      steps = loadLocal(); renderChecks();
+      setSync("Couldn't reach the shared list right now — showing the last copy saved on this device.", false);
+    });
+  }
+  /* Changes are sent one at a time, in order, so a slow earlier reply can
+     never overwrite a newer tick. While changes are waiting, only the step a
+     reply is about is taken from the server; the full list is taken from the
+     server once nothing is waiting. */
+  var queue = Promise.resolve();
+  var pending = 0;
+  function toggleStep(id, done) {
+    var before = steps[id];
+    steps[id] = { done: done, at: new Date().toISOString() };
+    saveLocal(); renderChecks();
+    if (!shared || !window.fetch) return;
+    pending++;
+    setSync("Saving…", true);
+    queue = queue.then(function () {
+      return fetch(API, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: id, done: done })
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (data) {
+        pending--;
+        var server = (data && data.steps) || {};
+        if (pending === 0) steps = server;
+        else if (server[id]) steps[id] = server[id];
+        saveLocal(); renderChecks();
+        if (pending === 0) setSync("✓ Saved — everyone will see this.", true);
+      }).catch(function () {
+        pending--;
+        if (before === undefined) delete steps[id]; else steps[id] = before;
+        saveLocal(); renderChecks();
+        setSync("Sorry — that didn't save. Please check your connection and try again.", false);
+      });
+    });
+  }
+  for (var ci = 0; ci < checkItems.length; ci++) {
+    checkItems[ci].querySelector(".done-btn").addEventListener("click", function () {
+      var li = this.closest("[data-check]");
+      toggleStep(li.getAttribute("data-check"), this.getAttribute("aria-pressed") !== "true");
+    });
+  }
+  if (checkItems.length) {
+    fetchShared();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && pending === 0) fetchShared(); });
+  }
+
+  /* ---------------------------------------------------------------
+     "New since your last visit" + footer list of updates
+     --------------------------------------------------------------- */
+  var UPDATES = (window.TRIP_UPDATES || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  function niceDay(iso) {
+    var d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+  }
+  var log = document.getElementById("updates-log");
+  if (log) {
+    for (var ui = 0; ui < UPDATES.length; ui++) {
+      for (var uj = 0; uj < UPDATES[ui].items.length; uj++) {
+        var row = document.createElement("li");
+        var strong = document.createElement("strong");
+        strong.textContent = niceDay(UPDATES[ui].date) + ": ";
+        row.appendChild(strong);
+        row.appendChild(document.createTextNode(UPDATES[ui].items[uj]));
+        log.appendChild(row);
+      }
+    }
+  }
+  var wn = document.getElementById("whatsnew");
+  if (wn && UPDATES.length) {
+    var latest = UPDATES[0].date, seen = null;
+    try { seen = localStorage.getItem("updates-seen"); } catch (e) {}
+    var markSeen = function () { try { localStorage.setItem("updates-seen", latest); } catch (e) {} };
+    // Returning visitors from before this feature existed have other saved settings.
+    var returning = false;
+    try { returning = !!(localStorage.getItem("textsize") || localStorage.getItem(LOCAL_KEY)); } catch (e) {}
+    if (!seen && !returning) {
+      markSeen(); // first visit: everything is new, so no banner
+    } else if (!seen || seen < latest) {
+      var list = document.getElementById("whatsnew-list");
+      for (var wi = 0; wi < UPDATES.length; wi++) {
+        if (seen && UPDATES[wi].date <= seen) break;
+        if (!seen && wi > 0) break;
+        for (var wj = 0; wj < UPDATES[wi].items.length; wj++) {
+          var item = document.createElement("li");
+          item.textContent = UPDATES[wi].items[wj];
+          list.appendChild(item);
+        }
+      }
+      wn.hidden = false;
+      document.getElementById("whatsnew-ok").addEventListener("click", function () {
+        markSeen(); wn.hidden = true;
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     FAQ: open / close all answers
+     --------------------------------------------------------------- */
+  var faqToggle = document.getElementById("faq-toggle");
+  if (faqToggle) {
+    var qas = document.querySelectorAll(".faq details");
+    var syncFaqBtn = function () {
+      var allOpen = true;
+      for (var i = 0; i < qas.length; i++) if (!qas[i].open) allOpen = false;
+      faqToggle.textContent = allOpen ? "Close all answers" : "Open all answers";
+    };
+    faqToggle.addEventListener("click", function () {
+      var open = faqToggle.textContent.indexOf("Open") === 0;
+      for (var i = 0; i < qas.length; i++) qas[i].open = open;
+      syncFaqBtn();
+    });
+    for (var qi = 0; qi < qas.length; qi++) qas[qi].addEventListener("toggle", syncFaqBtn);
+  }
+
+  /* ---------------------------------------------------------------
+     Offline copy (service worker) — only on the real website
+     --------------------------------------------------------------- */
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    });
+  }
 })();

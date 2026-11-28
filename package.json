@@ -1,0 +1,9 @@
+{
+  "name": "antarctica28",
+  "private": true,
+  "type": "module",
+  "description": "Antarctica 2028 trip page, plus a tiny Netlify Function that stores the shared checklist.",
+  "dependencies": {
+    "@netlify/blobs": "11.1.9"
+  }
+}

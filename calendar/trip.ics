@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//antarctica28//trip page//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Antarctica 2028
+BEGIN:VEVENT
+UID:antarctica28-trip@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20280316
+DTEND;VALUE=DATE:20280328
+SUMMARY:Antarctica trip: HX Highlights of Antarctica
+DESCRIPTION:Buenos Aires 16 Mar\, board MS Fridtjof Nansen in Ushuaia 17 M
+ ar\, back in Ushuaia 27 Mar. Fly home 28 Mar. Details: https://antarctica
+ 28.netlify.app/
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX Highlights of Antarctica
+TRIGGER:-P29DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: HX Highlights of Antarctica
+TRIGGER:-P6DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

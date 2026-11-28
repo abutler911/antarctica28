@@ -1,0 +1,14 @@
+{
+  "name": "Antarctica 2028",
+  "short_name": "Antarctica",
+  "description": "Our 12-day expedition to the Antarctic Peninsula, 16–27 March 2028.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#0a4a66",
+  "icons": [
+    { "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

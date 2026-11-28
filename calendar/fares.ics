@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//antarctica28//trip page//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Antarctica 2028
+BEGIN:VEVENT
+UID:antarctica28-fares@antarctica28.netlify.app
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Antarctica trip: recheck flights to Buenos Aires
+DESCRIPTION:March 2028 flight schedules open around now. Planning bracket:
+  $1\,320-$1\,630 per confirmed seat. Details: https://antarctica28.netlif
+ y.app/
+URL:https://antarctica28.netlify.app/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Antarctica trip: recheck flights to Buenos Aires
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
