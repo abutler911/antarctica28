@@ -23,14 +23,50 @@
           <span>Antarctica 2028</span>
         </a>
         <div class="topbar-actions">
-          <a class="btn-sections" href="#start"><span aria-hidden="true">☰</span> All sections</a>
-          <div class="textsize" role="group" aria-label="Text size">
+          <div class="textsize textsize-bar" role="group" aria-label="Text size">
             <span class="textsize-label">Text size</span>
-            <button type="button" id="ts-normal" aria-pressed="true" title="Normal text">A</button>
-            <button type="button" id="ts-large" aria-pressed="false" title="Larger text">A<span class="plus">+</span></button>
-            <button type="button" id="ts-xl" aria-pressed="false" title="Largest text">A<span class="plus">++</span></button>
+            <button type="button" data-size="normal" aria-pressed="true" title="Normal text">A</button>
+            <button type="button" data-size="large" aria-pressed="false" title="Larger text">A<span class="plus">+</span></button>
+            <button type="button" data-size="xl" aria-pressed="false" title="Largest text">A<span class="plus">++</span></button>
+          </div>
+          <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="drawer">
+            <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>Menu</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE-OUT MENU -->
+    <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+    <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1" inert>
+      <div class="drawer-head">
+        <p class="drawer-title" id="drawer-title"><span aria-hidden="true">🐧</span> Menu</p>
+        <button type="button" class="drawer-close" id="drawer-close"><span aria-hidden="true">✕</span> Close</button>
+      </div>
+      <div class="drawer-body">
+        <nav aria-label="Page sections">
+          <ul class="drawer-list">
+            <li><a href="#top" data-nav="top"><span class="dl-icon" aria-hidden="true">🏔️</span><span class="dl-text"><span class="dl-title">Top of the page</span><span class="dl-desc">Dates, countdown and the trip at a glance</span></span></a></li>
+            <li><a href="#promise" data-nav="promise"><span class="dl-icon" aria-hidden="true">🛡️</span><span class="dl-text"><span class="dl-title">Refunds &amp; cancellations</span><span class="dl-desc">What happens to the money if plans change</span></span><span class="dl-num" aria-hidden="true">1</span></a></li>
+            <li><a href="#itinerary" data-nav="itinerary"><span class="dl-icon" aria-hidden="true">🗓️</span><span class="dl-text"><span class="dl-title">Day by day</span><span class="dl-desc">The 12 days, from Buenos Aires to the ice</span></span><span class="dl-num" aria-hidden="true">2</span></a></li>
+            <li><a href="#ship" data-nav="ship"><span class="dl-icon" aria-hidden="true">🚢</span><span class="dl-text"><span class="dl-title">The ship</span><span class="dl-desc">Lifts, medical centre, restaurants</span></span><span class="dl-num" aria-hidden="true">3</span></a></li>
+            <li><a href="#cabins" data-nav="cabins"><span class="dl-icon" aria-hidden="true">🛏️</span><span class="dl-text"><span class="dl-title">Cabins</span><span class="dl-desc">Where everyone sleeps</span></span><span class="dl-num" aria-hidden="true">4</span></a></li>
+            <li><a href="#costs" data-nav="costs"><span class="dl-icon" aria-hidden="true">💵</span><span class="dl-text"><span class="dl-title">Costs</span><span class="dl-desc">Prices and a simple calculator</span></span><span class="dl-num" aria-hidden="true">5</span></a></li>
+            <li><a href="#getting-there" data-nav="getting-there"><span class="dl-icon" aria-hidden="true">✈️</span><span class="dl-text"><span class="dl-title">Getting there</span><span class="dl-desc">Salt Lake City to Ushuaia</span></span><span class="dl-num" aria-hidden="true">6</span></a></li>
+            <li><a href="#plan-b" data-nav="plan-b"><span class="dl-icon" aria-hidden="true">🔁</span><span class="dl-text"><span class="dl-title">The alternative</span><span class="dl-desc">G Adventures, compared</span></span><span class="dl-num" aria-hidden="true">7</span></a></li>
+            <li><a href="#checklist" data-nav="checklist" class="dl-hot"><span class="dl-icon" aria-hidden="true">✅</span><span class="dl-text"><span class="dl-title">Checklist &amp; deadlines</span><span class="dl-desc">What happens next, in order</span></span><span class="dl-num" aria-hidden="true">8</span></a></li>
+          </ul>
+        </nav>
+        <div class="drawer-size">
+          <p class="drawer-label" id="drawer-size-label">Text size</p>
+          <div class="textsize textsize-drawer" role="group" aria-labelledby="drawer-size-label">
+            <button type="button" data-size="normal" aria-pressed="true">A <span class="ts-word">Normal</span></button>
+            <button type="button" data-size="large" aria-pressed="false">A<span class="plus">+</span> <span class="ts-word">Larger</span></button>
+            <button type="button" data-size="xl" aria-pressed="false">A<span class="plus">++</span> <span class="ts-word">Largest</span></button>
           </div>
         </div>
+        <p class="drawer-foot">Sails Thursday 16 March 2028<span id="drawer-count"></span></p>
       </div>
     </div>
 
@@ -493,7 +529,7 @@
 
           <p class="lead">G Adventures' Antarctica Classic sails a week later (23 March – 2 April 2028) on the 128-guest G Expedition. Its Main Deck Triple fare is published and available: <strong>$9,899 per person, 17 spaces left</strong>. For four people, the options are a triple plus a fourth berth in a twin cabin, or two twin cabins. The main differences from HX are set out below — in particular, the G Expedition has no lift.</p>
 
-          <div class="panel">
+          <div class="panel panel-table">
             <table class="table compare">
               <caption class="sr-only">HX compared with G Adventures</caption>
               <thead><tr><th scope="col"><span class="sr-only">Topic</span></th><th scope="col">HX — Fridtjof Nansen, 16 Mar 2028</th><th scope="col">G Adventures — G Expedition, 23 Mar 2028</th></tr></thead>
