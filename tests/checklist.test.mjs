@@ -48,11 +48,27 @@ test("rejects unknown steps, bad values, bad JSON and huge bodies", async () => 
   assert.equal(store._data.size, 0, "nothing should be written");
 });
 
-test("unknown keys already in storage are never returned", async () => {
+test("unknown keys and malformed values in storage are never returned", async () => {
   const store = memoryStore();
-  await store.setJSON("state", { quote: { done: true, at: "x" }, evil: { done: true }, admin: { done: "no" } });
+  await store.setJSON("step:quote", { done: true, at: "x" });
+  await store.setJSON("step:evil", { done: true });
+  await store.setJSON("step:admin", { done: "no" });
   const body = await (await handleChecklist(req("GET"), store)).json();
   assert.deepEqual(Object.keys(body.steps), ["quote"]);
+});
+
+test("two people ticking different steps at the same moment both stick", async () => {
+  // A store that pauses on every read, so the two requests interleave.
+  const store = memoryStore();
+  const realGet = store.get;
+  store.get = async (k, o) => { const snapshot = await realGet(k, o); await new Promise(r => setTimeout(r, 5)); return snapshot; };
+  await Promise.all([
+    handleChecklist(req("POST", { id: "quote", done: true }), store, fixed),
+    handleChecklist(req("POST", { id: "deposit", done: true }), store, fixed),
+    handleChecklist(req("POST", { id: "admin", done: true }), store, fixed)
+  ]);
+  const body = await (await handleChecklist(req("GET"), store)).json();
+  assert.deepEqual(Object.keys(body.steps).sort(), ["admin", "deposit", "quote"]);
 });
 
 test("other methods get 405", async () => {

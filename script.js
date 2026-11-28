@@ -451,27 +451,40 @@
       setSync("Couldn't reach the shared list right now — showing the last copy saved on this device.", false);
     });
   }
+  /* Changes are sent one at a time, in order, so a slow earlier reply can
+     never overwrite a newer tick. While changes are waiting, only the step a
+     reply is about is taken from the server; the full list is taken from the
+     server once nothing is waiting. */
+  var queue = Promise.resolve();
+  var pending = 0;
   function toggleStep(id, done) {
     var before = steps[id];
     steps[id] = { done: done, at: new Date().toISOString() };
     saveLocal(); renderChecks();
     if (!shared || !window.fetch) return;
+    pending++;
     setSync("Saving…", true);
-    fetch(API, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id: id, done: done })
-    }).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
-      return r.json();
-    }).then(function (data) {
-      steps = (data && data.steps) || steps;
-      saveLocal(); renderChecks();
-      setSync("✓ Saved — everyone will see this.", true);
-    }).catch(function () {
-      if (before === undefined) delete steps[id]; else steps[id] = before;
-      saveLocal(); renderChecks();
-      setSync("Sorry — that didn't save. Please check your connection and try again.", false);
+    queue = queue.then(function () {
+      return fetch(API, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: id, done: done })
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (data) {
+        pending--;
+        var server = (data && data.steps) || {};
+        if (pending === 0) steps = server;
+        else if (server[id]) steps[id] = server[id];
+        saveLocal(); renderChecks();
+        if (pending === 0) setSync("✓ Saved — everyone will see this.", true);
+      }).catch(function () {
+        pending--;
+        if (before === undefined) delete steps[id]; else steps[id] = before;
+        saveLocal(); renderChecks();
+        setSync("Sorry — that didn't save. Please check your connection and try again.", false);
+      });
     });
   }
   for (var ci = 0; ci < checkItems.length; ci++) {
@@ -482,7 +495,7 @@
   }
   if (checkItems.length) {
     fetchShared();
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) fetchShared(); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && pending === 0) fetchShared(); });
   }
 
   /* ---------------------------------------------------------------
