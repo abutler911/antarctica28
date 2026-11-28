@@ -1,0 +1,26 @@
+# Netlify configuration for the Antarctica 2028 trip page.
+# The site is plain HTML/CSS/JS with no build step: Netlify serves the repo root as-is.
+
+[build]
+  publish = "."
+  command = ""
+
+# Security headers for every page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Photos rarely change, so browsers keep them for a week and refresh quietly
+# in the background after that. (File names aren't versioned, so this stays
+# short enough that a replaced photo shows up within days, not months.)
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+# HTML, CSS and JS keep Netlify's default (always revalidate), so edits
+# appear as soon as a deploy finishes.
