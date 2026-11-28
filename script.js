@@ -24,27 +24,22 @@
       : "That is " + sd + (sd === 1 ? " day" : " days") + " from today. Prices may rise after it ends; the next step is to request HX's written quote for four people in one cabin.";
   }
 
-  /* Text size: three levels, remembered on this device */
+  /* Text size: three levels, remembered on this device.
+     The buttons appear twice (top bar and menu) and stay in sync. */
   var root = document.documentElement;
   var SIZES = { normal: "", large: "larger", xl: "largest" };
-  var sizeBtns = {
-    normal: document.getElementById("ts-normal"),
-    large: document.getElementById("ts-large"),
-    xl: document.getElementById("ts-xl")
-  };
+  var sizeBtns = document.querySelectorAll("[data-size]");
   function setSize(key, save) {
     if (!SIZES.hasOwnProperty(key)) key = "normal";
     root.classList.remove("larger", "largest");
     if (SIZES[key]) root.classList.add(SIZES[key]);
-    for (var k in sizeBtns) {
-      if (sizeBtns[k]) sizeBtns[k].setAttribute("aria-pressed", String(k === key));
+    for (var i = 0; i < sizeBtns.length; i++) {
+      sizeBtns[i].setAttribute("aria-pressed", String(sizeBtns[i].getAttribute("data-size") === key));
     }
     if (save) { try { localStorage.setItem("textsize", key); } catch (e) {} }
   }
-  for (var k in sizeBtns) {
-    (function (key) {
-      if (sizeBtns[key]) sizeBtns[key].addEventListener("click", function () { setSize(key, true); });
-    })(k);
+  for (var i = 0; i < sizeBtns.length; i++) {
+    sizeBtns[i].addEventListener("click", function () { setSize(this.getAttribute("data-size"), true); });
   }
   var savedSize = null;
   try { savedSize = localStorage.getItem("textsize"); } catch (e) {}
@@ -57,6 +52,105 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
   }
+
+  /* Slide-out menu */
+  var menuBtn = document.getElementById("menu-btn");
+  var drawer = document.getElementById("drawer");
+  var backdrop = document.getElementById("drawer-backdrop");
+  var closeBtn = document.getElementById("drawer-close");
+  var outside = document.querySelectorAll("body > :not(.drawer):not(.drawer-backdrop):not(script)");
+  var lastFocus = null;
+
+  function isOpen() { return root.classList.contains("menu-open"); }
+  function openMenu() {
+    if (isOpen()) return;
+    lastFocus = document.activeElement;
+    root.classList.add("menu-open");
+    drawer.removeAttribute("inert");
+    for (var i = 0; i < outside.length; i++) outside[i].setAttribute("inert", "");
+    menuBtn.setAttribute("aria-expanded", "true");
+    var current = drawer.querySelector('[aria-current="true"]');
+    setTimeout(function () { (current || closeBtn).focus({ preventScroll: true }); if (current) current.scrollIntoView({ block: "nearest" }); }, 60);
+  }
+  function closeMenu(restoreFocus) {
+    if (!isOpen()) return;
+    root.classList.remove("menu-open");
+    drawer.setAttribute("inert", "");
+    drawer.style.transform = "";
+    for (var i = 0; i < outside.length; i++) outside[i].removeAttribute("inert");
+    menuBtn.setAttribute("aria-expanded", "false");
+    if (restoreFocus !== false && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  menuBtn.addEventListener("click", openMenu);
+  closeBtn.addEventListener("click", function () { closeMenu(); });
+  backdrop.addEventListener("click", function () { closeMenu(); });
+  document.addEventListener("keydown", function (e) {
+    if (!isOpen()) return;
+    if (e.key === "Escape") { e.preventDefault(); closeMenu(); return; }
+    if (e.key === "Tab") {
+      var f = drawer.querySelectorAll("a[href], button:not([disabled])");
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  /* Tapping a section closes the menu, then jumps there */
+  drawer.addEventListener("click", function (e) {
+    var a = e.target.closest("a[href^='#']");
+    if (!a) return;
+    e.preventDefault();
+    var target = document.getElementById(a.getAttribute("href").slice(1));
+    closeMenu(false);
+    if (target) {
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+      if (history.replaceState) history.replaceState(null, "", a.getAttribute("href"));
+      var h = target.querySelector("h1, h2");
+      if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    }
+  });
+  /* Swipe the menu to the right to close it */
+  var startX = null, dx = 0;
+  drawer.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX; dx = 0;
+  }, { passive: true });
+  drawer.addEventListener("touchmove", function (e) {
+    if (startX === null) return;
+    dx = Math.max(0, e.touches[0].clientX - startX);
+    if (dx > 8) { drawer.classList.add("dragging"); drawer.style.transform = "translateX(" + dx + "px)"; }
+  }, { passive: true });
+  drawer.addEventListener("touchend", function () {
+    drawer.classList.remove("dragging");
+    if (dx > 90) closeMenu(); else drawer.style.transform = "";
+    startX = null; dx = 0;
+  });
+
+  /* Days-to-go line at the foot of the menu */
+  var dc = document.getElementById("drawer-count");
+  var dleft = daysUntil("2028-03-16");
+  if (dc && dleft > 0) dc.textContent = dleft.toLocaleString("en-US") + " days to go";
+
+  /* Highlight the section you're reading in the menu */
+  var navLinks = drawer.querySelectorAll("[data-nav]");
+  var spyIds = [];
+  for (var n = 0; n < navLinks.length; n++) spyIds.push(navLinks[n].getAttribute("data-nav"));
+  function markCurrent() {
+    var line = window.innerHeight * 0.3, current = "top";
+    for (var j = 0; j < spyIds.length; j++) {
+      var el = document.getElementById(spyIds[j]);
+      if (el && el.getBoundingClientRect().top <= line) current = spyIds[j];
+    }
+    for (var k = 0; k < navLinks.length; k++) {
+      if (navLinks[k].getAttribute("data-nav") === current) navLinks[k].setAttribute("aria-current", "true");
+      else navLinks[k].removeAttribute("aria-current");
+    }
+  }
+  var spyQueued = false;
+  window.addEventListener("scroll", function () {
+    if (spyQueued) return; spyQueued = true;
+    requestAnimationFrame(function () { spyQueued = false; markCurrent(); });
+  }, { passive: true });
+  markCurrent();
 
   /* What-if scenarios */
   var scenarios = {
